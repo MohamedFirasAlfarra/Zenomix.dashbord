@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+    <title>Zenomix – HR & Workforce Management</title>
+    <meta
+      name="description"
+      content="Zenomix – Plattform für Personal- und Personaldienstleistungen: Zeiterfassung, Gehaltsabrechnung, Schichtplanung und Urlaubsverwaltung nach deutschem Recht."
+    />
+
+    <!--
+      ============================================================
+      SICHERHEITS-HEADER
+      ------------------------------------------------------------
+      Diese Meta-Tags sind eine Grundabsicherung. Im Produktivbetrieb
+      MÜSSEN sie zusätzlich als echte HTTP-Header vom Webserver
+      gesetzt werden – siehe SECURITY.md. Als Meta-Tag wirken
+      X-Frame-Options und HSTS nämlich NICHT.
+      ============================================================
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        default-src 'self';
+        script-src 'self';
+        style-src 'self' 'unsafe-inline';
+        img-src 'self' data: blob:;
+        font-src 'self' data:;
+        connect-src 'self';
+        frame-ancestors 'none';
+        form-action 'self';
+        base-uri 'self';
+        object-src 'none';
+      "
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!--
+      ============================================================
+      SCHRIFTARTEN – WICHTIGER DATENSCHUTZHINWEIS
+      ------------------------------------------------------------
+      Hier wurden zuvor Schriften direkt von fonts.googleapis.com
+      geladen. Das überträgt bei JEDEM Seitenaufruf die IP-Adresse
+      der Beschäftigten an Google in die USA – ohne Einwilligung.
+
+      Das LG München I hat das mit Urteil vom 20.01.2022
+      (Az. 3 O 17493/20) als DSGVO-Verstoß gewertet und Schadenersatz
+      zugesprochen. Seitdem gibt es dazu eine große Abmahnwelle.
+
+      Deshalb: CDN entfernt. Aktuell greifen Systemschriften.
+      Zum Selbst-Hosten von Inter/Tajawal siehe SECURITY.md,
+      Abschnitt "Schriften lokal einbinden".
+      ============================================================
+    -->
+
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/png" sizes="64x64" href="./brand/favicon-64.png" />
+    <link rel="apple-touch-icon" href="./brand/apple-touch-icon.png" />
+
+    <!-- Keine Indexierung: interne Anwendung mit Beschäftigtendaten -->
+    <meta name="robots" content="noindex, nofollow" />
+    <script type="module" crossorigin src="./assets/index-B3u2TsGM.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/icons-B498gmP5.js">
+    <link rel="modulepreload" crossorigin href="./assets/charts-C3F9sp9D.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DqhaEgy4.css">
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <noscript>
+      <div style="padding: 2rem; font-family: system-ui, sans-serif; text-align: center">
+        <h1 style="font-size: 1.125rem">JavaScript erforderlich</h1>
+        <p style="color: #475569; font-size: 0.875rem">
+          Zenomix benötigt aktiviertes JavaScript. Bitte aktivieren Sie es in Ihren
+          Browsereinstellungen.
+        </p>
+      </div>
+    </noscript>
+  </body>
+</html>
