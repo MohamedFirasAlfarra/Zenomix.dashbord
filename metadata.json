@@ -1,0 +1,6 @@
+{
+  "name": "Zenomix - HR & Workforce Management Platform",
+  "description": "Professional multi-tenant HR and workforce services platform with employee management, GPS time tracking, leave approvals, payroll, shift planning, tasks, team chat, document management, and trilingual support (DE/EN/AR).",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

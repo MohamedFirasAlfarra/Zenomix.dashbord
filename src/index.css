@@ -1,0 +1,1663 @@
+@import "tailwindcss";
+
+/* ============================================================
+   ZENOMIX DESIGN SYSTEM
+   ------------------------------------------------------------
+   Die Farbrampen von Tailwind werden hier zentral überschrieben.
+   Vorteil: jede bestehende Utility-Klasse (bg-slate-50, text-blue-600 …)
+   übernimmt die neue Palette automatisch – ohne dass eine einzige
+   Komponente angefasst werden muss.
+
+   Ziele der Überarbeitung:
+   1. Markenblau mit mehr Tiefe statt Standard-Tailwind-Blau
+   2. Neutrale mit leichter Blaunote statt reinem Grau (wirkt hochwertiger)
+   3. WCAG 2.1 AA: alle Textfarben ≥ 4.5:1 auf hellem Grund
+      (slate-400 war mit 2.85:1 klar zu hell für Text – jetzt korrigiert)
+   4. Einheitliche Abstände, Radien und Schatten statt gemischter Werte
+   ============================================================ */
+
+@theme {
+  /* ---- Neutrale: kühles, leicht blaustichiges Grau ---- */
+  --color-slate-50:  oklch(98.5% 0.003 250);
+  --color-slate-100: oklch(96.4% 0.005 250);
+  --color-slate-200: oklch(92.6% 0.009 250);
+  --color-slate-300: oklch(86.5% 0.014 251);
+  --color-slate-400: oklch(66.0% 0.026 252); /* dunkler als Tailwind-Default → AA-tauglich */
+  --color-slate-500: oklch(56.5% 0.030 252);
+  --color-slate-600: oklch(47.5% 0.031 253);
+  --color-slate-700: oklch(39.5% 0.030 254);
+  --color-slate-800: oklch(29.5% 0.028 256);
+  --color-slate-900: oklch(21.5% 0.026 259);
+  --color-slate-950: oklch(14.5% 0.022 261);
+
+  /* ---- Markenblau: tiefer und ruhiger als Tailwind-Blau ---- */
+  --color-blue-50:  oklch(97.3% 0.016 253);
+  --color-blue-100: oklch(94.2% 0.033 253);
+  --color-blue-200: oklch(89.0% 0.058 253);
+  --color-blue-300: oklch(81.0% 0.093 253);
+  --color-blue-400: oklch(70.5% 0.140 254);
+  --color-blue-500: oklch(61.5% 0.176 255);
+  --color-blue-600: oklch(53.5% 0.192 257); /* Primärfarbe */
+  --color-blue-700: oklch(46.0% 0.176 258);
+  --color-blue-800: oklch(39.5% 0.145 259);
+  --color-blue-900: oklch(34.0% 0.112 260);
+  --color-blue-950: oklch(23.0% 0.080 262);
+
+  /* ---- Indigo: Sekundärakzent (AI-Bereich) ---- */
+  --color-indigo-50:  oklch(97.0% 0.018 285);
+  --color-indigo-100: oklch(93.6% 0.036 285);
+  --color-indigo-200: oklch(88.4% 0.064 285);
+  --color-indigo-300: oklch(79.8% 0.104 286);
+  --color-indigo-400: oklch(69.0% 0.152 287);
+  --color-indigo-500: oklch(59.5% 0.188 288);
+  --color-indigo-600: oklch(51.5% 0.201 289);
+  --color-indigo-700: oklch(44.5% 0.182 290);
+  --color-indigo-800: oklch(38.0% 0.150 291);
+  --color-indigo-900: oklch(32.5% 0.116 292);
+  --color-indigo-950: oklch(22.0% 0.084 294);
+
+  /* ---- Statusfarben: gedämpfter, weniger "Ampel-Look" ---- */
+  --color-emerald-50:  oklch(97.5% 0.020 165);
+  --color-emerald-100: oklch(94.5% 0.043 165);
+  --color-emerald-500: oklch(66.0% 0.140 163);
+  --color-emerald-600: oklch(57.0% 0.128 163);
+  --color-emerald-700: oklch(48.5% 0.110 163);
+
+  --color-amber-50:  oklch(97.8% 0.024 85);
+  --color-amber-100: oklch(95.0% 0.052 88);
+  --color-amber-500: oklch(75.5% 0.150 74);
+  --color-amber-600: oklch(66.5% 0.145 62);
+  --color-amber-700: oklch(55.5% 0.128 54);
+
+  --color-rose-50:  oklch(97.2% 0.017 16);
+  --color-rose-100: oklch(94.0% 0.033 15);
+  --color-rose-500: oklch(63.5% 0.190 20);
+  --color-rose-600: oklch(56.0% 0.196 21);
+  --color-rose-700: oklch(48.5% 0.176 22);
+
+  /* ---- Typografie ----
+     Google-Fonts-CDN wurde entfernt (LG München I, Az. 3 O 17493/20:
+     das dynamische Nachladen überträgt die IP-Adresse in die USA und ist
+     ohne Einwilligung ein DSGVO-Verstoß). Stattdessen: Systemschriften.
+     Zum Selbst-Hosten siehe SECURITY.md. */
+  --font-sans: "Inter", "Segoe UI Variable", "Segoe UI", system-ui,
+               -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-arabic: "Tajawal", "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas,
+               "Liberation Mono", monospace;
+
+  /* ---- Radien: einheitlich statt gemischt ---- */
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.375rem;
+
+  /* ---- Schatten: flacher und weicher ---- */
+  --shadow-2xs: 0 1px 2px 0 oklch(21.5% 0.026 259 / 0.04);
+  --shadow-xs:  0 1px 3px 0 oklch(21.5% 0.026 259 / 0.05),
+                0 1px 2px -1px oklch(21.5% 0.026 259 / 0.04);
+  --shadow-sm:  0 2px 6px -1px oklch(21.5% 0.026 259 / 0.07),
+                0 1px 3px -1px oklch(21.5% 0.026 259 / 0.05);
+  --shadow-md:  0 6px 16px -3px oklch(21.5% 0.026 259 / 0.09),
+                0 2px 6px -2px oklch(21.5% 0.026 259 / 0.05);
+  --shadow-lg:  0 12px 28px -6px oklch(21.5% 0.026 259 / 0.12),
+                0 4px 10px -4px oklch(21.5% 0.026 259 / 0.06);
+  --shadow-2xl: 0 24px 56px -12px oklch(21.5% 0.026 259 / 0.20);
+
+  /* ---- Zusätzlicher Breakpoint für sehr kleine Geräte ---- */
+  --breakpoint-xs: 26rem; /* 416px – iPhone SE, kleine Androids */
+}
+
+/* ============================================================
+   SEMANTISCHE TOKENS
+   Für neue Komponenten bitte diese verwenden statt Rohfarben.
+   ============================================================ */
+:root {
+  --surface-page: var(--color-slate-100);
+  --surface-card: #ffffff;
+  --surface-sunken: var(--color-slate-50);
+  --surface-inverse: var(--color-slate-900);
+
+  --border-subtle: var(--color-slate-200);
+  --border-strong: var(--color-slate-300);
+
+  --text-primary: var(--color-slate-900);
+  --text-secondary: var(--color-slate-600);
+  --text-muted: var(--color-slate-500);
+  --text-inverse: #ffffff;
+
+  --accent: var(--color-blue-600);
+  --accent-hover: var(--color-blue-700);
+  --accent-soft: var(--color-blue-50);
+
+  /* Vertikaler Rhythmus – ersetzt die uneinheitlichen space-y-Werte */
+  --gap-section: 1.25rem;
+  --gap-card: 1rem;
+  --pad-card: 1.25rem;
+  --pad-view: 1rem;
+
+  /* Höhe der fixierten Kopfzeile (für sticky-Berechnungen) */
+  --header-height: 4rem;
+
+  color-scheme: light;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gap-section: 1.5rem;
+    --gap-card: 1.25rem;
+    --pad-card: 1.5rem;
+    --pad-view: 1.5rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --pad-view: 2rem;
+  }
+}
+
+/* ============================================================
+   BASIS
+   ============================================================ */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Arabische Schrift automatisch aktivieren */
+html[lang="ar"] body,
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}
+
+/* Bedienbarkeit: sichtbarer Fokusring für Tastatur-Navigation (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.375rem;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Mindest-Trefferfläche auf Touchgeräten (WCAG 2.5.5) */
+@media (pointer: coarse) {
+  button,
+  a[role="button"],
+  [role="tab"] {
+    min-height: 2.75rem;
+  }
+  button.compact-touch,
+  a.compact-touch {
+    min-height: 2.25rem;
+  }
+}
+
+/* Nutzerwunsch nach weniger Bewegung respektieren */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   SCROLLBALKEN
+   ============================================================ */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-300) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: var(--color-slate-300);
+  border-radius: 999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-slate-400);
+}
+.scrollbar-dark {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-slate-700) transparent;
+}
+.scrollbar-dark::-webkit-scrollbar {
+  width: 6px;
+}
+.scrollbar-dark::-webkit-scrollbar-thumb {
+  background-color: var(--color-slate-700);
+  border-radius: 999px;
+}
+
+/* ============================================================
+   BENTO-KARTEN
+   ============================================================ */
+.bento-card {
+  background: var(--surface-card);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--border-subtle);
+  padding: var(--pad-card);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-xs);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  min-width: 0;
+}
+
+.bento-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Auf Touchgeräten kein Hover-Lift (sonst "klebende" Zustände) */
+@media (hover: hover) and (pointer: fine) {
+  .bento-card:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.bento-card-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  margin-bottom: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 1.25rem;
+}
+
+.bento-card-interactive {
+  cursor: pointer;
+}
+.bento-card-interactive:hover {
+  border-color: var(--color-blue-300);
+  box-shadow: var(--shadow-md);
+}
+
+/* ============================================================
+   ABZEICHEN / BADGES
+   ============================================================ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.badge-pending {
+  background-color: var(--color-amber-50);
+  color: var(--color-amber-700);
+  border-color: var(--color-amber-100);
+}
+.badge-role {
+  background-color: var(--color-indigo-50);
+  color: var(--color-indigo-700);
+  border-color: var(--color-indigo-100);
+}
+.badge-active {
+  background-color: var(--color-emerald-50);
+  color: var(--color-emerald-700);
+  border-color: var(--color-emerald-100);
+}
+.badge-danger {
+  background-color: var(--color-rose-50);
+  color: var(--color-rose-700);
+  border-color: var(--color-rose-100);
+}
+.badge-neutral {
+  background-color: var(--color-slate-100);
+  color: var(--color-slate-600);
+  border-color: var(--color-slate-200);
+}
+
+/* ============================================================
+   MODALE / DIALOGE
+   Vorher: auf kleinen Displays waren hohe Formulare nicht scrollbar
+   und liefen oben aus dem Bild. Jetzt: mittig auf Desktop,
+   Bottom-Sheet auf Mobil.
+   ============================================================ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background-color: oklch(14.5% 0.022 261 / 0.5);
+  backdrop-filter: blur(4px);
+  overscroll-behavior: contain;
+  padding: 0;
+  animation: modal-fade 0.16s ease-out;
+}
+
+@media (min-width: 640px) {
+  .modal-backdrop {
+    align-items: center;
+    padding: 1.5rem 1rem;
+  }
+}
+
+.modal-panel {
+  background: var(--surface-card);
+  width: 100%;
+  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-2xl);
+  max-height: 92dvh; /* berücksichtigt die Adressleiste mobiler Browser */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.25rem;
+  animation: modal-slide-up 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+@media (min-width: 640px) {
+  .modal-panel {
+    border-radius: var(--radius-3xl);
+    max-height: 88vh;
+    padding: 1.75rem;
+    animation: modal-scale-in 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+.modal-sm { max-width: 28rem; }
+.modal-md { max-width: 36rem; }
+.modal-lg { max-width: 48rem; }
+.modal-xl { max-width: 60rem; }
+
+/* Griff-Anzeige für das Bottom-Sheet auf Mobilgeräten */
+@media (max-width: 639px) {
+  .modal-panel::before {
+    content: "";
+    display: block;
+    width: 2.25rem;
+    height: 0.25rem;
+    border-radius: 999px;
+    background: var(--color-slate-300);
+    margin: -0.25rem auto 0.875rem;
+  }
+}
+
+@keyframes modal-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes modal-slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes modal-scale-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Seitliches Einschieben (Benachrichtigungen) */
+@keyframes drawer-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes drawer-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+.drawer-right { animation: drawer-in-right 0.22s cubic-bezier(0.32, 0.72, 0, 1); }
+.drawer-left  { animation: drawer-in-left  0.22s cubic-bezier(0.32, 0.72, 0, 1); }
+
+[dir="rtl"] .drawer-right { animation-name: drawer-in-left; }
+[dir="rtl"] .drawer-left  { animation-name: drawer-in-right; }
+
+/* Wenn ein Modal offen ist, darf der Hintergrund nicht mitscrollen */
+body.modal-open {
+  overflow: hidden;
+}
+
+/* ============================================================
+   TABELLEN – responsiv
+   Tabellen mit 7+ Spalten sind auf dem Handy unbrauchbar.
+   Lösung: horizontal scrollbarer Container mit Schatten-Hinweis.
+   ============================================================ */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  background:
+    linear-gradient(to right, var(--surface-card) 30%, transparent),
+    linear-gradient(to left, var(--surface-card) 30%, transparent) 100% 0,
+    radial-gradient(farthest-side at 0 50%, oklch(21.5% 0.026 259 / 0.12), transparent),
+    radial-gradient(farthest-side at 100% 50%, oklch(21.5% 0.026 259 / 0.12), transparent) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+.table-scroll > table {
+  min-width: 44rem;
+}
+
+/* ============================================================
+   FORMULARE
+   ============================================================ */
+.field-label {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.375rem;
+  letter-spacing: 0.01em;
+}
+
+.field-input {
+  width: 100%;
+  /* 16px verhindert den automatischen Zoom von iOS Safari beim Fokussieren */
+  font-size: 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .field-input {
+    font-size: 0.8125rem;
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px oklch(53.5% 0.192 257 / 0.12);
+}
+
+.field-input:disabled {
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.field-error {
+  border-color: var(--color-rose-500);
+}
+.field-error:focus {
+  box-shadow: 0 0 0 3px oklch(63.5% 0.190 20 / 0.14);
+}
+
+.field-hint {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  margin-top: 0.3125rem;
+  line-height: 1.45;
+}
+
+/* iOS-Zoom auch bei allen übrigen Eingaben verhindern */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* ============================================================
+   SCHALTFLÄCHEN
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--text-inverse);
+  box-shadow: var(--shadow-xs);
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--color-slate-100);
+  color: var(--color-slate-800);
+  border-color: var(--border-subtle);
+}
+.btn-secondary:hover:not(:disabled) { background: var(--color-slate-200); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--color-slate-100);
+  color: var(--text-primary);
+}
+
+.btn-danger {
+  background: var(--color-rose-600);
+  color: var(--text-inverse);
+}
+.btn-danger:hover:not(:disabled) { background: var(--color-rose-700); }
+
+/* ============================================================
+   RTL-UNTERSTÜTZUNG (Arabisch)
+   Der Code verwendet physische Klassen (left-3, ml-2, pl-7 …).
+   Diese kippen bei dir="rtl" nicht automatisch. Die folgenden
+   Regeln korrigieren die tatsächlich vorkommenden Fälle.
+   ============================================================ */
+[dir="rtl"] .left-3    { left: auto; right: 0.75rem; }
+[dir="rtl"] .left-3\.5 { left: auto; right: 0.875rem; }
+[dir="rtl"] .left-4    { left: auto; right: 1rem; }
+[dir="rtl"] .right-3   { right: auto; left: 0.75rem; }
+[dir="rtl"] .right-4   { right: auto; left: 1rem; }
+[dir="rtl"] .right-0   { right: auto; left: 0; }
+[dir="rtl"] .left-0    { left: auto; right: 0; }
+[dir="rtl"] .-right-1  { right: auto; left: -0.25rem; }
+[dir="rtl"] .-left-1   { left: auto; right: -0.25rem; }
+
+[dir="rtl"] .pl-9 { padding-left: 1rem; padding-right: 2.25rem; }
+[dir="rtl"] .pl-7 { padding-left: 0; padding-right: 1.75rem; }
+[dir="rtl"] .pr-4 { padding-right: 1rem; padding-left: 2.25rem; }
+
+[dir="rtl"] .ml-3    { margin-left: 0; margin-right: 0.75rem; }
+[dir="rtl"] .ml-auto { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .mr-auto { margin-right: 0; margin-left: auto; }
+
+[dir="rtl"] .border-l { border-left: 0; border-right: 1px solid var(--border-subtle); }
+[dir="rtl"] .border-r { border-right: 0; border-left: 1px solid var(--border-subtle); }
+
+[dir="rtl"] .text-left  { text-align: right; }
+[dir="rtl"] .text-right { text-align: left; }
+
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+/* Zahlen, Uhrzeiten und IBAN bleiben auch im RTL-Kontext LTR */
+.force-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+[dir="rtl"] .font-mono,
+[dir="rtl"] time,
+[dir="rtl"] .tabular-nums {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* ============================================================
+   HILFSKLASSEN
+   ============================================================ */
+
+/* Sicherer Bereich auf Geräten mit Notch */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-top    { padding-top: env(safe-area-inset-top); }
+
+/* "Zum Inhalt springen" – wird erst bei Tastaturfokus sichtbar */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* Ladeskelett */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.skeleton {
+  background: var(--color-slate-200);
+  border-radius: var(--radius-xl);
+  animation: skeleton-pulse 1.6s ease-in-out infinite;
+}
+
+/* Sanftes Einblenden beim Routenwechsel */
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.view-enter {
+  animation: view-enter 0.22s ease-out;
+}
+
+/* ============================================================
+   DRUCKANSICHT (Lohnabrechnungen, Stundenzettel)
+   ============================================================ */
+@media print {
+  body {
+    background: #fff !important;
+    font-size: 11pt;
+  }
+  #zenomix-sidebar,
+  #zenomix-header,
+  #zenomix-mobile-nav,
+  .no-print {
+    display: none !important;
+  }
+  .modal-backdrop {
+    position: static !important;
+    background: none !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+  }
+  .modal-panel {
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+    max-width: none !important;
+    padding: 0 !important;
+    animation: none !important;
+  }
+  .bento-card {
+    box-shadow: none !important;
+    border: 1px solid #ddd !important;
+    break-inside: avoid;
+  }
+}
+
+/* ============================================================
+   DUNKLES FARBSCHEMA
+   ------------------------------------------------------------
+   Umsetzung bewusst über gezielte Klassen-Überschreibungen statt
+   über eine Umkehrung der Farbrampe.
+
+   Grund: die Zuordnung ist eigenschaftsabhängig. `text-slate-900`
+   ist Fließtext auf hellem Grund und muss hell werden – `bg-slate-900`
+   ist dagegen eine bewusst dunkle Fläche (Seitenleiste, dunkle
+   Schaltflächen mit `text-white`) und muss dunkel bleiben.
+   Eine Umkehrung der Variablen kann beides nicht unterscheiden und
+   hätte weiße Schrift auf hellen Schaltflächen erzeugt.
+
+   Die folgenden Regeln stehen außerhalb von @layer und gewinnen
+   dadurch gegen die Utilities von Tailwind.
+   ============================================================ */
+
+.dark {
+  color-scheme: dark;
+
+  /* Flächen: von dunkel (Seite) nach heller (Karte) gestaffelt,
+     damit Ebenen ohne harte Ränder unterscheidbar bleiben */
+  --dk-page:      oklch(17.5% 0.016 260);
+  --dk-surface:   oklch(21.8% 0.017 260);
+  --dk-surface-2: oklch(25.5% 0.018 260);
+  --dk-surface-3: oklch(30.0% 0.019 260);
+
+  --dk-border:        oklch(30.5% 0.018 260);
+  --dk-border-strong: oklch(38.0% 0.021 260);
+
+  /* Textstufen – alle ≥ 4,5:1 gegen --dk-surface (WCAG AA) */
+  --dk-text:        oklch(95.5% 0.006 260);
+  --dk-text-dim:    oklch(88.0% 0.008 260);
+  --dk-text-second: oklch(79.0% 0.011 260);
+  --dk-text-muted:  oklch(71.5% 0.014 258);
+  --dk-text-faint:  oklch(64.0% 0.017 258);
+
+  /* Akzente werden aufgehellt: gesättigtes Blau auf Dunkel ist sonst
+     zu kontrastarm für Text */
+  --dk-blue-text:    oklch(76.0% 0.126 254);
+  --dk-blue-text-2:  oklch(83.0% 0.098 254);
+  --dk-blue-tint:    oklch(28.0% 0.055 258);
+  --dk-blue-tint-2:  oklch(33.0% 0.072 258);
+  --dk-blue-border:  oklch(38.0% 0.080 258);
+
+  --dk-emerald-text:   oklch(78.0% 0.120 163);
+  --dk-emerald-tint:   oklch(27.5% 0.048 165);
+  --dk-emerald-border: oklch(36.0% 0.065 165);
+
+  --dk-amber-text:   oklch(82.0% 0.115 78);
+  --dk-amber-tint:   oklch(28.5% 0.048 70);
+  --dk-amber-border: oklch(37.5% 0.068 70);
+
+  --dk-rose-text:   oklch(76.5% 0.135 20);
+  --dk-rose-tint:   oklch(28.0% 0.060 18);
+  --dk-rose-border: oklch(37.0% 0.085 18);
+
+  --dk-indigo-text: oklch(77.0% 0.125 288);
+  --dk-indigo-tint: oklch(28.5% 0.060 288);
+
+  --dk-purple-text: oklch(78.0% 0.120 305);
+  --dk-purple-tint: oklch(28.5% 0.058 305);
+
+  /* Semantische Tokens neu belegen – .bento-card, .btn-*, .field-input,
+     .modal-panel und .badge-* folgen dadurch automatisch */
+  --surface-page:   var(--dk-page);
+  --surface-card:   var(--dk-surface);
+  --surface-sunken: var(--dk-surface-2);
+
+  --border-subtle: var(--dk-border);
+  --border-strong: var(--dk-border-strong);
+
+  --text-primary:   var(--dk-text);
+  --text-secondary: var(--dk-text-second);
+  --text-muted:     var(--dk-text-muted);
+
+  --accent:       oklch(58.0% 0.185 257);
+  --accent-hover: oklch(64.0% 0.170 257);
+  --accent-soft:  var(--dk-blue-tint);
+}
+
+/* ---- Flächen ---- */
+.dark .bg-white          { background-color: var(--dk-surface); }
+.dark .bg-white\/95      { background-color: color-mix(in oklab, var(--dk-surface) 95%, transparent); }
+.dark .bg-white\/60      { background-color: color-mix(in oklab, var(--dk-surface) 60%, transparent); }
+.dark .bg-slate-50       { background-color: var(--dk-surface-2); }
+.dark .bg-slate-50\/30   { background-color: color-mix(in oklab, var(--dk-surface-2) 40%, transparent); }
+.dark .bg-slate-50\/70   { background-color: color-mix(in oklab, var(--dk-surface-2) 70%, transparent); }
+.dark .bg-slate-50\/80   { background-color: color-mix(in oklab, var(--dk-surface-2) 80%, transparent); }
+.dark .bg-slate-100      { background-color: var(--dk-surface-2); }
+.dark .bg-slate-100\/70,
+.dark .bg-slate-100\/80,
+.dark .bg-slate-100\/90  { background-color: color-mix(in oklab, var(--dk-surface-2) 85%, transparent); }
+.dark .bg-slate-200      { background-color: var(--dk-surface-3); }
+.dark .bg-slate-300      { background-color: var(--dk-border-strong); }
+
+/* Seiten-Grundfläche */
+.dark body { background-color: var(--dk-page); }
+
+/* Bewusst dunkle Flächen (Seitenleiste, dunkle Schaltflächen, Terminal)
+   bleiben unverändert – sie funktionieren im dunklen Schema ohnehin.
+   Lediglich die Seitenleiste wird leicht abgesetzt, damit sie sich vom
+   nun ebenfalls dunklen Inhaltsbereich abhebt. */
+.dark #zenomix-sidebar { background-color: oklch(14.0% 0.014 261); }
+
+/* ---- Text ---- */
+.dark .text-slate-950,
+.dark .text-slate-900    { color: var(--dk-text); }
+.dark .text-slate-800    { color: var(--dk-text-dim); }
+.dark .text-slate-700    { color: var(--dk-text-second); }
+.dark .text-slate-600    { color: var(--dk-text-second); }
+.dark .text-slate-500    { color: var(--dk-text-muted); }
+.dark .text-slate-400    { color: var(--dk-text-faint); }
+/* slate-100/200/300 stehen bereits auf dunklem Grund – unverändert lassen */
+
+/* ---- Ränder ---- */
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-200\/50,
+.dark .border-slate-200\/60,
+.dark .border-slate-200\/70,
+.dark .border-slate-200\/80 { border-color: var(--dk-border); }
+.dark .border-slate-300     { border-color: var(--dk-border-strong); }
+.dark .divide-slate-100 > * + * { border-color: var(--dk-border); }
+.dark .ring-slate-100,
+.dark .ring-slate-200       { --tw-ring-color: var(--dk-border); }
+.dark .border-black\/5      { border-color: oklch(100% 0 0 / 0.08); }
+
+/* ---- Zeigezustände ---- */
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-50\/70:hover  { background-color: var(--dk-surface-2); }
+.dark .hover\:bg-slate-100:hover     { background-color: var(--dk-surface-3); }
+.dark .hover\:bg-slate-200:hover     { background-color: oklch(35.0% 0.020 260); }
+.dark .hover\:border-slate-300:hover { border-color: var(--dk-border-strong); }
+.dark .hover\:text-slate-600:hover,
+.dark .hover\:text-slate-700:hover   { color: var(--dk-text); }
+.dark .focus\:bg-white:focus         { background-color: var(--dk-surface-2); }
+
+/* ---- Blau ---- */
+.dark .bg-blue-50        { background-color: var(--dk-blue-tint); }
+.dark .bg-blue-50\/40    { background-color: color-mix(in oklab, var(--dk-blue-tint) 55%, transparent); }
+.dark .bg-blue-100       { background-color: var(--dk-blue-tint-2); }
+.dark .border-blue-100,
+.dark .border-blue-200,
+.dark .border-blue-200\/60 { border-color: var(--dk-blue-border); }
+.dark .text-blue-600     { color: var(--dk-blue-text); }
+.dark .text-blue-700,
+.dark .text-blue-800,
+.dark .text-blue-900     { color: var(--dk-blue-text-2); }
+.dark .hover\:bg-blue-50:hover,
+.dark .hover\:bg-blue-50\/40:hover { background-color: var(--dk-blue-tint); }
+.dark .hover\:bg-blue-100:hover    { background-color: var(--dk-blue-tint-2); }
+.dark .group-hover\:text-blue-600:hover,
+.dark .group:hover .group-hover\:text-blue-600,
+.dark .group:hover .group-hover\:text-blue-700 { color: var(--dk-blue-text); }
+.dark .hover\:text-blue-700:hover  { color: var(--dk-blue-text-2); }
+.dark .hover\:border-blue-300:hover,
+.dark .border-blue-300 { border-color: var(--dk-blue-border); }
+.dark .hover\:text-blue-600:hover { color: var(--dk-blue-text); }
+.dark .group:hover .group-hover\:bg-white { background-color: var(--dk-surface-3); }
+.dark .group:hover .group-hover\:text-slate-500 { color: var(--dk-text-muted); }
+
+/* Farbige Verlaufsflächen (z. B. Stempel-Kachel) tragen bereits weiße
+   Schrift – dort bleiben bg-white/10 … /30 bewusst unverändert. */
+
+/* ---- Smaragd ---- */
+.dark .bg-emerald-50     { background-color: var(--dk-emerald-tint); }
+.dark .bg-emerald-100    { background-color: var(--dk-emerald-tint); }
+.dark .border-emerald-200 { border-color: var(--dk-emerald-border); }
+.dark .text-emerald-600,
+.dark .text-emerald-700,
+.dark .text-emerald-800  { color: var(--dk-emerald-text); }
+
+/* ---- Bernstein ---- */
+.dark .bg-amber-50       { background-color: var(--dk-amber-tint); }
+.dark .bg-amber-100      { background-color: var(--dk-amber-tint); }
+.dark .border-amber-200,
+.dark .border-amber-300  { border-color: var(--dk-amber-border); }
+.dark .text-amber-600,
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900    { color: var(--dk-amber-text); }
+
+/* ---- Rose ---- */
+.dark .bg-rose-50        { background-color: var(--dk-rose-tint); }
+.dark .bg-rose-100       { background-color: var(--dk-rose-tint); }
+.dark .border-rose-200   { border-color: var(--dk-rose-border); }
+.dark .text-rose-600,
+.dark .text-rose-700     { color: var(--dk-rose-text); }
+.dark .hover\:bg-rose-50:hover,
+.dark .hover\:bg-rose-100:hover { background-color: var(--dk-rose-tint); }
+
+/* ---- Indigo / Violett ---- */
+.dark .bg-indigo-50      { background-color: var(--dk-indigo-tint); }
+.dark .border-indigo-200,
+.dark .border-indigo-200\/70 { border-color: oklch(38.0% 0.075 288); }
+.dark .text-indigo-600,
+.dark .text-indigo-700   { color: var(--dk-indigo-text); }
+.dark .hover\:bg-indigo-100:hover { background-color: var(--dk-indigo-tint); }
+.dark .bg-purple-100     { background-color: var(--dk-purple-tint); }
+.dark .border-purple-200 { border-color: oklch(38.0% 0.070 305); }
+.dark .text-purple-600,
+.dark .text-purple-800   { color: var(--dk-purple-text); }
+
+/* ---- Bausteine ---- */
+.dark .badge-pending { background-color: var(--dk-amber-tint);   color: var(--dk-amber-text);   border-color: var(--dk-amber-border); }
+.dark .badge-role    { background-color: var(--dk-indigo-tint);  color: var(--dk-indigo-text);  border-color: oklch(38% 0.075 288); }
+.dark .badge-active  { background-color: var(--dk-emerald-tint); color: var(--dk-emerald-text); border-color: var(--dk-emerald-border); }
+.dark .badge-danger  { background-color: var(--dk-rose-tint);    color: var(--dk-rose-text);    border-color: var(--dk-rose-border); }
+.dark .badge-neutral { background-color: var(--dk-surface-3);    color: var(--dk-text-second);  border-color: var(--dk-border); }
+
+.dark .btn-secondary { background-color: var(--dk-surface-3); color: var(--dk-text); border-color: var(--dk-border); }
+.dark .btn-secondary:hover:not(:disabled) { background-color: oklch(35% 0.020 260); }
+.dark .btn-ghost:hover:not(:disabled)     { background-color: var(--dk-surface-2); }
+
+.dark .field-input        { background-color: var(--dk-surface-2); }
+.dark .field-input:focus  { box-shadow: 0 0 0 3px oklch(58% 0.185 257 / 0.22); }
+.dark .field-input:disabled { background-color: var(--dk-surface); }
+
+.dark .skeleton { background: var(--dk-surface-3); }
+
+.dark .scrollbar-thin { scrollbar-color: var(--dk-border-strong) transparent; }
+.dark .scrollbar-thin::-webkit-scrollbar-thumb { background-color: var(--dk-border-strong); }
+
+/* Schatten auf dunklem Grund kräftiger, sonst unsichtbar */
+.dark .modal-panel { box-shadow: 0 24px 56px -12px oklch(0% 0 0 / 0.6); }
+.dark .modal-backdrop { background-color: oklch(0% 0 0 / 0.62); }
+
+/* Verlaufsflächen mit weißer Schrift bleiben unverändert – dort ist der
+   Kontrast bereits im hellen Schema auf helle Schrift ausgelegt. */
+
+/* Der Randschatten der scrollbaren Tabellen muss die Flächenfarbe treffen */
+.dark .table-scroll {
+  background:
+    linear-gradient(to right, var(--dk-surface) 30%, transparent),
+    linear-gradient(to left, var(--dk-surface) 30%, transparent) 100% 0,
+    radial-gradient(farthest-side at 0 50%, oklch(0% 0 0 / 0.35), transparent),
+    radial-gradient(farthest-side at 100% 50%, oklch(0% 0 0 / 0.35), transparent) 100% 0;
+  background-repeat: no-repeat;
+  background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+/* Im Druck immer helles Schema erzwingen – dunkle Flächen verbrauchen
+   unnötig Toner und Lohnabrechnungen sollen auf Weiß gedruckt werden. */
+@media print {
+  .dark { color-scheme: light; }
+  .dark .bg-white,
+  .dark .bg-slate-50,
+  .dark .bg-slate-100 { background-color: #fff !important; }
+  .dark .text-slate-900,
+  .dark .text-slate-800,
+  .dark .text-slate-700,
+  .dark .text-slate-600 { color: #0f172a !important; }
+}
+
+
+/* ============================================================
+   RTL – STRUKTURELLE KORREKTUREN
+   ------------------------------------------------------------
+   Die vorherigen Einzelkorrekturen für left-3/pl-9 reichten nicht:
+   die Seitenleiste ist `fixed` positioniert und wird per translateX
+   ein- und ausgeblendet. Beides kippt bei dir="rtl" nicht automatisch.
+   Deshalb hier logische Eigenschaften statt physischer Werte.
+   ============================================================ */
+
+.zenomix-drawer {
+  inset-inline-start: 0;
+  border-inline-end: 1px solid var(--color-slate-200);
+  transform: translateX(-100%);
+}
+.dark .zenomix-drawer {
+  border-inline-end-color: var(--color-slate-800);
+}
+[dir="rtl"] .zenomix-drawer {
+  transform: translateX(100%);
+}
+.zenomix-drawer.is-open {
+  transform: translateX(0);
+}
+
+@media (min-width: 1024px) {
+  .zenomix-drawer,
+  [dir="rtl"] .zenomix-drawer {
+    transform: none;
+  }
+}
+
+/* ---- Ausrichtung ----
+   Im RTL sollen Fließtexte rechts beginnen. `text-left` wird bereits
+   weiter oben umgedreht; hier die Standardausrichtung von Formularen
+   und Tabellen. */
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: right;
+}
+[dir="rtl"] th,
+[dir="rtl"] td {
+  text-align: right;
+}
+
+/* Latin-Fachbegriffe innerhalb arabischer Sätze sauber isolieren,
+   sonst wandern Satzzeichen ans falsche Ende. */
+[dir="rtl"] code,
+[dir="rtl"] .font-mono {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+
+/* Fortschrittsbalken und Diagramme wachsen im RTL von rechts */
+[dir="rtl"] .rtl-origin-right {
+  transform-origin: right;
+}
+
+/* Der Farbverlauf der Markenkachel darf im RTL nicht spiegeln,
+   sonst steht der helle Bereich über dem Text. */
+[dir="rtl"] .no-rtl-flip {
+  direction: ltr;
+}
+
+/* ============================================================
+   EINKLAPP-LASCHE DER SEITENLEISTE
+   ------------------------------------------------------------
+   Sitzt bewusst AUSSERHALB des Inhaltsflusses am Rand der Leiste.
+   Damit bleibt sie erreichbar, egal wie schmal die Leiste wird –
+   in der Kopfzeile wurde sie im eingeklappten Zustand (80 px)
+   herausgeschoben und war nicht mehr anklickbar.
+   ============================================================ */
+.sidebar-toggle {
+  display: none;
+  position: absolute;
+  top: 4.5rem;
+  inset-inline-end: -0.875rem;
+  z-index: 10;
+  height: 1.75rem;
+  width: 1.75rem;
+  min-height: 1.75rem; /* überschreibt die Touch-Mindesthöhe */
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--color-slate-200);
+  background: #ffffff;
+  color: var(--color-slate-500);
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.sidebar-toggle:hover {
+  background: var(--color-blue-600);
+  color: #fff;
+  border-color: var(--color-blue-600);
+}
+/* Im Dunkelmodus bleibt der Button dunkel */
+.dark .sidebar-toggle {
+  border-color: var(--color-slate-700);
+  background: var(--color-slate-800);
+  color: var(--color-slate-300);
+}
+@media (min-width: 1024px) {
+  .sidebar-toggle { display: flex; }
+}
+/* Pfeil im RTL spiegeln */
+[dir="rtl"] .sidebar-toggle svg { transform: scaleX(-1); }
+
+/* ============================================================
+   BEWEGUNG UND ÜBERGÄNGE
+   ------------------------------------------------------------
+   Grundsatz: Bewegung soll eine Rückmeldung geben, nicht dekorieren.
+   Deshalb kurze Dauern (120–260 ms) und Kurven, die schnell anlaufen
+   und weich auslaufen. Alles darüber wirkt bei einer Anwendung, die
+   den ganzen Arbeitstag offen ist, schnell zäh.
+
+   Sämtliche Regeln hier werden durch den bereits weiter oben
+   definierten Block `prefers-reduced-motion` deaktiviert. Das ist
+   keine Kür: Bewegung kann bei vestibulären Störungen Übelkeit
+   auslösen (WCAG 2.1, Erfolgskriterium 2.3.3).
+   ============================================================ */
+
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 130ms;
+  --dur-base: 200ms;
+  --dur-slow: 280ms;
+}
+
+/* ---- Schaltflächen: spürbares Drücken ---- */
+button,
+a[role="button"],
+.btn {
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    box-shadow var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out-soft);
+}
+
+button:active:not(:disabled),
+a[role="button"]:active,
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Primäre Aktionen heben sich beim Zeigen leicht an */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+/* ---- Navigation: aktiver Eintrag gleitet ---- */
+#zenomix-sidebar nav a {
+  transition:
+    background-color var(--dur-base) var(--ease-out-soft),
+    color var(--dur-fast) ease,
+    transform var(--dur-fast) var(--ease-out-soft),
+    box-shadow var(--dur-base) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #zenomix-sidebar nav a:hover {
+    transform: translateX(2px);
+  }
+  [dir="rtl"] #zenomix-sidebar nav a:hover {
+    transform: translateX(-2px);
+  }
+}
+
+/* ---- Seitenwechsel ---- */
+@keyframes route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-enter {
+  animation: route-enter var(--dur-slow) var(--ease-out-soft);
+}
+
+/*
+  Karten laufen leicht versetzt ein.
+  Bewusst nur die ersten acht: bei einer Liste mit hundert Einträgen
+  würde eine durchgehende Staffelung mehrere Sekunden dauern, und der
+  letzte Eintrag wäre spürbar zu spät sichtbar.
+*/
+.stagger > * {
+  animation: route-enter var(--dur-base) var(--ease-out-soft) backwards;
+}
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 40ms; }
+.stagger > *:nth-child(3) { animation-delay: 80ms; }
+.stagger > *:nth-child(4) { animation-delay: 120ms; }
+.stagger > *:nth-child(5) { animation-delay: 160ms; }
+.stagger > *:nth-child(6) { animation-delay: 200ms; }
+.stagger > *:nth-child(7) { animation-delay: 240ms; }
+.stagger > *:nth-child(8) { animation-delay: 280ms; }
+.stagger > *:nth-child(n + 9) { animation-delay: 300ms; }
+
+/* ---- Aufklappende Bereiche ---- */
+@keyframes accordion-open {
+  from { opacity: 0; transform: translateY(-4px) scaleY(0.98); }
+  to { opacity: 1; transform: translateY(0) scaleY(1); }
+}
+.animate-dropdown {
+  transform-origin: top;
+  animation: accordion-open var(--dur-fast) var(--ease-out-soft);
+}
+
+/* ---- Zahlen, die sich ändern ---- */
+@keyframes value-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.animate-value {
+  animation: value-pop var(--dur-base) var(--ease-spring);
+}
+
+/* ---- Statusanzeige der Stempeluhr ---- */
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 currentColor; opacity: 0.5; }
+  70% { box-shadow: 0 0 0 6px currentColor; opacity: 0; }
+  100% { box-shadow: 0 0 0 0 currentColor; opacity: 0; }
+}
+.animate-pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+/* ---- Abzeichen, das neu erscheint ---- */
+@keyframes badge-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-badge {
+  animation: badge-in var(--dur-base) var(--ease-spring);
+}
+
+/* ---- Umschalter und Karten ---- */
+@media (hover: hover) and (pointer: fine) {
+  .bento-card-interactive:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Bildlauf innerhalb von Listen weich halten */
+.scrollbar-thin {
+  scroll-behavior: smooth;
+}
+
+/* ============================================================
+   BEWEGUNGSREDUZIERUNG – MUSS AM ENDE STEHEN
+   Damit diese Regeln alle vorher definierten Animationen
+   überschreiben, unabhängig von der Spezifität.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:active:not(:disabled),
+  .btn:active:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  #zenomix-sidebar nav a:hover,
+  .bento-card-interactive:hover,
+  .bento-card:hover {
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+   ICON-GRUNDLAGEN (FontAwesome)
+   ------------------------------------------------------------
+   FontAwesome bringt normalerweise eigenes CSS mit, das die Größe
+   fest auf 1em setzt. Dieses CSS liegt außerhalb der Tailwind-Layer
+   und würde deshalb Klassen wie h-4 w-4 überstimmen – alle Icons
+   wären gleich groß.
+
+   In icons.tsx ist das Einschleusen daher abgeschaltet
+   (config.autoAddCss = false). Hier stehen nur die nötigen
+   Grundregeln, bewusst in @layer base, damit Utility-Klassen
+   weiterhin gewinnen.
+   ============================================================ */
+@layer base {
+  svg.svg-inline--fa {
+    display: inline-block;
+    height: 1em;
+    width: 1em;
+    overflow: visible;
+    vertical-align: -0.125em;
+  }
+}
+
+/* Ausrichtung innerhalb von Schaltflächen mit Text */
+.btn svg.svg-inline--fa,
+button svg.svg-inline--fa {
+  vertical-align: middle;
+}
+
+/* Der Ladekreis dreht sich – FontAwesome liefert dafür keine eigene
+   Klasse mehr, wenn das mitgelieferte CSS deaktiviert ist. */
+@keyframes fa-spin-fallback {
+  to { transform: rotate(360deg); }
+}
+.animate-spin {
+  animation: fa-spin-fallback 1s linear infinite;
+}
+
+/* ============================================================
+   RESPONSIVE FEINSCHLIFF
+   ------------------------------------------------------------
+   Regeln, die sich schlecht als Utility-Klassen an hunderte
+   Stellen schreiben lassen und deshalb zentral greifen.
+   ============================================================ */
+
+/* Lohnabrechnungs-Tabellen brauchen weniger Mindestbreite als
+   Datentabellen – sie haben nur drei Spalten. */
+.modal-panel .table-scroll > table {
+  min-width: 22rem;
+}
+
+/* Werkzeugleisten dürfen auf schmalen Displays umbrechen, statt
+   den Inhalt aus der Karte zu drücken. */
+@media (max-width: 640px) {
+  .toolbar,
+  .bento-card > .flex.items-center.justify-between {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+}
+
+/* Sehr lange Wörter ohne Leerzeichen (Dateinamen, IBAN, E-Mail)
+   sprengen sonst jede Karte. */
+.break-anywhere,
+td,
+dd {
+  overflow-wrap: anywhere;
+}
+
+/* Überschriften skalieren stufenlos mit der Fensterbreite statt in
+   harten Sprüngen. Die clamp-Grenzen verhindern, dass Text auf sehr
+   kleinen oder sehr großen Bildschirmen unlesbar wird. */
+.fluid-title {
+  font-size: clamp(1.0625rem, 0.9rem + 0.8vw, 1.5rem);
+  line-height: 1.25;
+}
+
+/* Auf sehr schmalen Geräten (unter 360 px) Innenabstände reduzieren,
+   sonst bleibt kaum Platz für den Inhalt. */
+@media (max-width: 359px) {
+  :root {
+    --pad-view: 0.625rem;
+    --pad-card: 0.875rem;
+  }
+  .badge {
+    font-size: 0.625rem;
+    padding-inline: 0.375rem;
+  }
+}
+
+/* Querformat auf Telefonen: die Kopfzeile frisst sonst die halbe Höhe. */
+@media (max-height: 480px) and (orientation: landscape) {
+  #zenomix-header {
+    height: 3.25rem;
+  }
+  :root {
+    --header-height: 3.25rem;
+  }
+}
+
+/* Sehr breite Bildschirme: Inhalt nicht endlos strecken, sondern
+   die Lesbarkeit über eine Maximalbreite halten. */
+@media (min-width: 1920px) {
+  #zenomix-main {
+    max-width: 108rem;
+  }
+}
+
+/* Bilder und eingebettete Inhalte nie über den Container hinaus */
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+/* ============================================================
+   ZENOMIX 3D-LOADER
+   ------------------------------------------------------------
+   Ganzseitiger Ladebildschirm. Zeigt das Bildmarken-Logo als
+   Mittelpunkt eines 3D-Gyroskoprings mit umlaufenden Partikeln.
+   Wird beim ersten Laden (kein activeCompany) und während
+   Backend-Anfragen (isLoading) eingeblendet.
+
+   Alle Animationsdauern orientieren sich an den in den
+   CSS-Variablen definierten Werten (130/200/280 ms für UI-Motion),
+   sind aber für einen Ladebildschirm bewusst langsamer gewählt,
+   um Eleganz statt Hektik zu signalisieren.
+   ============================================================ */
+
+/* --- Hintergrund ------------------------------------------ */
+.znx-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%,
+    #0d1631 0%, #07101f 50%, #030810 100%);
+  overflow: hidden;
+}
+
+/* Wanderndes Gittermuster – erzeugt Tiefe ohne Ablenkung */
+.znx-mesh {
+  position: absolute;
+  inset: -100px;
+  background-image:
+    linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+  background-size: 52px 52px;
+  animation: znx-mesh-drift 24s linear infinite;
+}
+
+@keyframes znx-mesh-drift {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(52px, 52px); }
+}
+
+/* Mittelpunkt-Container */
+.znx-loader-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.5rem;
+  animation: znx-fade-in 0.6s ease-out both;
+}
+
+@keyframes znx-fade-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- 3D-Bühne (Perspektiv-Kontext) ------------------------ */
+.znx-loader-stage {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  /* transform-style nicht auf dem Wrapper – Perspektive über
+     individuelle perspective()-Funktion in den Keyframes,
+     damit jeder Ring seine eigene 3D-Projektion erhält. */
+}
+
+/* --- Umgebungslicht --------------------------------------- */
+.znx-glow-ring {
+  position: absolute;
+  inset: -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    rgba(59, 130, 246, 0.18) 0%,
+    rgba(99, 102, 241, 0.08) 45%,
+    transparent 70%);
+  animation: znx-glow-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes znx-glow-breathe {
+  0%, 100% { opacity: 0.6; transform: scale(0.92); }
+  50%       { opacity: 1;   transform: scale(1.1); }
+}
+
+/* --- Gyroskopringe --------------------------------------- */
+.znx-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  transform-origin: center center;
+}
+
+/* Äußerer Ring – dreht auf Y-Achse mit leichter X-Neigung */
+.znx-ring-1 {
+  width: 200px;
+  height: 200px;
+  margin: -100px;
+  border: 2px solid rgba(59, 130, 246, 0.75);
+  box-shadow:
+    0 0 18px rgba(59, 130, 246, 0.55),
+    inset 0 0 18px rgba(59, 130, 246, 0.12);
+  animation: znx-ring1-spin 3s linear infinite;
+}
+
+@keyframes znx-ring1-spin {
+  from { transform: perspective(500px) rotateY(0deg)    rotateX(18deg); }
+  to   { transform: perspective(500px) rotateY(360deg)  rotateX(18deg); }
+}
+
+/* Mittlerer Ring – dreht auf X-Achse, anders gekippt */
+.znx-ring-2 {
+  width: 148px;
+  height: 148px;
+  margin: -74px;
+  border: 2px solid rgba(99, 102, 241, 0.7);
+  box-shadow: 0 0 14px rgba(99, 102, 241, 0.45);
+  animation: znx-ring2-spin 4.2s linear infinite reverse;
+}
+
+@keyframes znx-ring2-spin {
+  from { transform: perspective(500px) rotateX(0deg)    rotateY(65deg); }
+  to   { transform: perspective(500px) rotateX(-360deg) rotateY(65deg); }
+}
+
+/* Innerer Ring – Kombination X+Z für unregelmäßigen Eindruck */
+.znx-ring-3 {
+  width: 96px;
+  height: 96px;
+  margin: -48px;
+  border: 1.5px solid rgba(167, 139, 250, 0.65);
+  box-shadow: 0 0 10px rgba(167, 139, 250, 0.35);
+  animation: znx-ring3-spin 5.5s linear infinite;
+}
+
+@keyframes znx-ring3-spin {
+  from { transform: perspective(500px) rotateX(50deg) rotateZ(0deg); }
+  to   { transform: perspective(500px) rotateX(50deg) rotateZ(360deg); }
+}
+
+/* --- Umlaufende Partikel ---------------------------------- */
+/* Doppelrotationstrick: äußere rotation() bewegt den Partikel
+   auf der Kreisbahn, innere counter-rotation() hält ihn aufrecht. */
+.znx-particle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+}
+
+.znx-p1 {
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  background: #3b82f6;
+  box-shadow: 0 0 10px 3px rgba(59, 130, 246, 0.9);
+  animation: znx-p1-orbit 3.1s linear infinite;
+}
+
+.znx-p2 {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px;
+  background: #6366f1;
+  box-shadow: 0 0 9px 2px rgba(99, 102, 241, 0.85);
+  animation: znx-p2-orbit 4.7s linear infinite;
+}
+
+.znx-p3 {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  background: #8b5cf6;
+  box-shadow: 0 0 8px 2px rgba(139, 92, 246, 0.8);
+  animation: znx-p3-orbit 3.9s linear infinite reverse;
+}
+
+.znx-p4 {
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  background: #38bdf8;
+  box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.8);
+  animation: znx-p4-orbit 5.3s linear infinite;
+}
+
+@keyframes znx-p1-orbit {
+  from { transform: rotate(0deg)    translateX(97px)  rotate(0deg); }
+  to   { transform: rotate(360deg)  translateX(97px)  rotate(-360deg); }
+}
+@keyframes znx-p2-orbit {
+  from { transform: rotate(120deg)  translateX(71px)  rotate(-120deg); }
+  to   { transform: rotate(480deg)  translateX(71px)  rotate(-480deg); }
+}
+@keyframes znx-p3-orbit {
+  from { transform: rotate(240deg)  translateX(97px)  rotate(-240deg); }
+  to   { transform: rotate(-120deg) translateX(97px)  rotate(120deg); }
+}
+@keyframes znx-p4-orbit {
+  from { transform: rotate(60deg)   translateX(47px)  rotate(-60deg); }
+  to   { transform: rotate(420deg)  translateX(47px)  rotate(-420deg); }
+}
+
+/* --- Logo-Bildmarke (Mittelpunkt) ------------------------- */
+.znx-logo-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.znx-logo-img {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  /* Kein max-width: 100% hier – das Logo soll exakt 60 px bleiben */
+  max-width: none;
+  animation: znx-logo-float 2.6s ease-in-out infinite;
+}
+
+@keyframes znx-logo-float {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.75))
+            drop-shadow(0 0 24px rgba(59, 130, 246, 0.25));
+  }
+  50% {
+    transform: translateY(-9px) scale(1.07);
+    filter: drop-shadow(0 0 18px rgba(99, 102, 241, 1))
+            drop-shadow(0 0 40px rgba(59, 130, 246, 0.5))
+            drop-shadow(0 0 64px rgba(139, 92, 246, 0.25));
+  }
+}
+
+/* --- Markentext + animierte Punkte ----------------------- */
+.znx-loader-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  line-height: 1;
+}
+
+/* Drei Punkte erscheinen nacheinander */
+.znx-dots span {
+  display: inline-block;
+  animation: znx-dot-blink 1.5s ease-in-out infinite both;
+  opacity: 0;
+}
+.znx-dots span:nth-child(1) { animation-delay: 0s; }
+.znx-dots span:nth-child(2) { animation-delay: 0.25s; }
+.znx-dots span:nth-child(3) { animation-delay: 0.5s; }
+
+@keyframes znx-dot-blink {
+  0%, 80%, 100% { opacity: 0; transform: translateY(0); }
+  40%           { opacity: 1; transform: translateY(-2px); }
+}
+
+/* --- Fortschrittsbalken ---------------------------------- */
+.znx-progress-track {
+  width: 11rem;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+/* Gefärbter Verlauf wandert durch den Balken */
+.znx-progress-bar {
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #3b82f6 25%,
+    #6366f1 50%,
+    #8b5cf6 75%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: znx-shimmer 1.8s linear infinite;
+}
+
+@keyframes znx-shimmer {
+  from { background-position: 150% 0; }
+  to   { background-position: -150% 0; }
+}
