@@ -24,7 +24,11 @@ export default defineConfig(({ command }) => ({
    * Damit läuft der Build sowohl unter zenomix.de/ als auch in einem
    * Unterverzeichnis (z. B. GitHub Pages /Zenomix/) ohne Anpassung.
    */
-  base: command === 'build' ? './' : '/',
+  /**
+   * GitHub Pages stellt das Projekt unter /Zenomix.dashbord/ bereit.
+   * Im Build-Modus wird der korrekte Unterpfad gesetzt; lokal bleibt '/'.
+   */
+  base: command === 'build' ? '/Zenomix.dashbord/' : '/',
 
   resolve: {
     alias: {

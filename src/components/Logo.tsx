@@ -34,12 +34,18 @@ interface LogoProps {
 
 const ALT = 'Zenomix';
 
+/**
+ * BASE_URL berücksichtigt den Vite-Basispfad (z. B. /Dashbord-Zenomix/ bei
+ * GitHub Pages), damit die Bilder auch im Unterverzeichnis gefunden werden.
+ */
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 export const Logo: React.FC<LogoProps> = ({ className = 'h-9', variant = 'responsive' }) => {
   if (variant === 'full') {
     return (
       <img
-        src="/brand/logo-full.png"
-        srcSet="/brand/logo-full.png 1x, /brand/logo-full@2x.png 2x"
+        src={`${base}/brand/logo-full.png`}
+        srcSet={`${base}/brand/logo-full.png 1x, ${base}/brand/logo-full@2x.png 2x`}
         alt={ALT}
         className={`${className} w-auto object-contain`}
         draggable={false}
@@ -50,8 +56,8 @@ export const Logo: React.FC<LogoProps> = ({ className = 'h-9', variant = 'respon
   if (variant === 'mark') {
     return (
       <img
-        src="/brand/logo-mark.png"
-        srcSet="/brand/logo-mark.png 1x, /brand/logo-mark@2x.png 2x"
+        src={`${base}/brand/logo-mark.png`}
+        srcSet={`${base}/brand/logo-mark.png 1x, ${base}/brand/logo-mark@2x.png 2x`}
         alt={ALT}
         className={`${className} aspect-square w-auto object-contain`}
         draggable={false}
@@ -63,16 +69,16 @@ export const Logo: React.FC<LogoProps> = ({ className = 'h-9', variant = 'respon
     <>
       {/* Klein und mittel: vollständige Wortmarke */}
       <img
-        src="/brand/logo-full.png"
-        srcSet="/brand/logo-full.png 1x, /brand/logo-full@2x.png 2x"
+        src={`${base}/brand/logo-full.png`}
+        srcSet={`${base}/brand/logo-full.png 1x, ${base}/brand/logo-full@2x.png 2x`}
         alt={ALT}
         className={`${className} w-auto object-contain lg:hidden`}
         draggable={false}
       />
       {/* Groß: nur die Bildmarke */}
       <img
-        src="/brand/logo-mark.png"
-        srcSet="/brand/logo-mark.png 1x, /brand/logo-mark@2x.png 2x"
+        src={`${base}/brand/logo-mark.png`}
+        srcSet={`${base}/brand/logo-mark.png 1x, ${base}/brand/logo-mark@2x.png 2x`}
         alt={ALT}
         /* aria-hidden, weil die kleine Variante denselben Alternativtext
            trägt – sonst liest der Screenreader "Zenomix" doppelt vor. */
