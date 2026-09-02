@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { 
   Users, 
   Clock, 
@@ -24,7 +24,9 @@ import {
   Square,
   Coffee,
   Check,
-  ChevronRight
+  ChevronRight,
+  AlertTriangle,
+  X
 } from './icons';
 import { useApp } from '../context/AppContext';
 
@@ -45,6 +47,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
   onOpenNewTask,
   onOpenAIAssistant
 }) => {
+  const [confirmDialog, setConfirmDialog] = useState<{ 
+    show: boolean; 
+    action: 'approve' | 'reject'; 
+    leaveId: string; 
+    employeeName: string;
+  }>({ show: false, action: 'approve', leaveId: '', employeeName: '' });
+  const [showSuccess, setShowSuccess] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
   const { 
     t, 
     activeCompany, 
@@ -78,6 +87,23 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const navigateTo = (view: string) => {
     if (setCurrentView) setCurrentView(view as any);
     if (setActiveTab) setActiveTab(view as any);
+  };
+
+  const handleLeaveAction = (leaveId: string, action: 'approve' | 'reject', employeeName: string) => {
+    setConfirmDialog({ show: true, action, leaveId, employeeName });
+  };
+
+  const confirmLeaveAction = () => {
+    const { action, leaveId } = confirmDialog;
+    if (action === 'approve') {
+      updateLeaveStatus(leaveId, 'Genehmigt');
+      setShowSuccess({ show: true, message: 'تمت الموافقة على طلب الإجازة بنجاح' });
+    } else {
+      updateLeaveStatus(leaveId, 'Abgelehnt', 'Terminkollision');
+      setShowSuccess({ show: true, message: 'تم رفض طلب الإجازة بنجاح' });
+    }
+    setConfirmDialog({ show: false, action: 'approve', leaveId: '', employeeName: '' });
+    setTimeout(() => setShowSuccess({ show: false, message: '' }), 3000);
   };
 
   const companyEmployees = employees.filter(e => e.companyId === activeCompany.id);
@@ -121,6 +147,50 @@ export const Dashboard: React.FC<DashboardProps> = ({
     { dayKey: 'daySunShort', height: '0%', label: '0.0h' },
   ];
 
+  // Role badge styles
+  const getRoleBadgeStyle = (role: string) => {
+    switch (role) {
+      case 'Admin':
+        return {
+          className: 'text-xs font-bold px-3 py-1 rounded-full border-2 shadow-lg',
+          style: {
+            background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 50%, #FFD700 100%)',
+            color: '#1a1a1a',
+            borderColor: '#FFD700',
+            boxShadow: '0 0 20px rgba(255, 215, 0, 0.5), 0 0 40px rgba(255, 215, 0, 0.3)',
+            animation: 'shine 3s ease-in-out infinite'
+          }
+        };
+      case 'Manager':
+        return {
+          className: 'text-xs font-bold px-3 py-1 rounded-full border-2 shadow-md',
+          style: {
+            background: 'linear-gradient(135deg, #8B5CF6 0%, #6366F1 50%, #8B5CF6 100%)',
+            color: 'white',
+            borderColor: '#8B5CF6',
+            boxShadow: '0 0 15px rgba(139, 92, 246, 0.4)'
+          }
+        };
+      case 'Employee':
+        return {
+          className: 'text-xs font-bold px-3 py-1 rounded-full border-2 shadow-md',
+          style: {
+            background: 'linear-gradient(135deg, #10B981 0%, #059669 50%, #10B981 100%)',
+            color: 'white',
+            borderColor: '#10B981',
+            boxShadow: '0 0 15px rgba(16, 185, 129, 0.4)'
+          }
+        };
+      default:
+        return {
+          className: 'text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200',
+          style: {}
+        };
+    }
+  };
+
+  const roleBadge = getRoleBadgeStyle(currentRole);
+
   return (
     <div id="zenomix-bento-dashboard" className="space-y-5">
       {/* Header Greeting & Controls */}
@@ -131,12 +201,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
               {activeCompany.name}
             </span>
-            <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
-              {t('role')}: {currentRole}
+            <span className={roleBadge.className} style={roleBadge.style}>
+              {currentRole}
             </span>
           </div>
           <h1 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">
-            {t('dashGreeting', { name: `${currentUser.firstName} ${currentUser.lastName}` })} 👋
+            {currentRole === 'Admin' 
+              ? t('dashGreetingAdmin') 
+              : currentRole === 'Manager' 
+                ? t('dashGreetingManager')
+                : t('dashGreeting', { name: `${currentUser.firstName} ${currentUser.lastName}` })
+            } 👋
           </h1>
           <p className="text-xs md:text-sm text-slate-500">
             {t('dashSubtitle')}
@@ -146,7 +221,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         {/* Quick Bento Actions */}
         <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={handleOpenLeave}
+            onClick={() => navigateTo('leaves')}
             className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-slate-200"
           >
             <CalendarDays className="w-3.5 h-3.5 text-blue-600" />
@@ -154,7 +229,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </button>
 
           <button
-            onClick={handleOpenTask}
+            onClick={() => navigateTo('projects')}
             className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs flex items-center gap-1.5 transition-colors border border-slate-200"
           >
             <CheckSquare className="w-3.5 h-3.5 text-purple-600" />
@@ -175,7 +250,14 @@ export const Dashboard: React.FC<DashboardProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
         
         {/* Bento 1: Stempel-Card / Live GPS Punch Clock (Col-Span 2) */}
-        <div className="md:col-span-2 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-600 to-indigo-700 text-white p-5 md:p-6 shadow-md flex flex-col justify-between relative overflow-hidden">
+        <div className="md:col-span-2 rounded-2xl text-white p-5 md:p-6 shadow-md flex flex-col justify-between relative overflow-hidden" style={{
+          backgroundImage: 'url(/brand/2.png)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat'
+        }}>
+          {/* Dark overlay for text readability */}
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-900/90 via-blue-800/85 to-indigo-900/90" />
           {/* Subtle Ambient Light */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           
@@ -281,13 +363,13 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   {(currentRole === 'Admin' || currentRole === 'Manager') && (
                     <div className="flex items-center gap-1.5 pt-1">
                       <button
-                        onClick={() => updateLeaveStatus(leave.id, 'Genehmigt')}
+                        onClick={() => handleLeaveAction(leave.id, 'approve', leave.employeeName)}
                         className="flex-1 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center justify-center gap-1 transition-colors"
                       >
                         <Check className="w-3 h-3" /> {t('dashApprove')}
                       </button>
                       <button
-                        onClick={() => updateLeaveStatus(leave.id, 'Abgelehnt', 'Terminkollision')}
+                        onClick={() => handleLeaveAction(leave.id, 'reject', leave.employeeName)}
                         className="py-1 px-2 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-bold transition-colors"
                       >
                         {t('dashReject')}
@@ -554,6 +636,53 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
       </div>
+
+      {/* Confirmation Dialog */}
+      {confirmDialog.show && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                confirmDialog.action === 'approve' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'
+              }`}>
+                <AlertTriangle className="w-5 h-5" />
+              </div>
+              <h3 className="text-lg font-bold text-slate-900">
+                {confirmDialog.action === 'approve' ? 'تأكيد الموافقة' : 'تأكيد الرفض'}
+              </h3>
+            </div>
+            <p className="text-sm text-slate-600 mb-6">
+              {confirmDialog.action === 'approve' 
+                ? `هل أنت متأكد من الموافقة على طلب الإجازة للموظف ${confirmDialog.employeeName}؟` 
+                : `هل أنت متأكد من رفض طلب الإجازة للموظف ${confirmDialog.employeeName}؟`}
+            </p>
+            <div className="flex items-center gap-3 justify-end">
+              <button
+                onClick={() => setConfirmDialog({ show: false, action: 'approve', leaveId: '', employeeName: '' })}
+                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors"
+              >
+                إلغاء
+              </button>
+              <button
+                onClick={confirmLeaveAction}
+                className={`px-4 py-2 rounded-xl text-white font-semibold text-sm transition-colors ${
+                  confirmDialog.action === 'approve' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'
+                }`}
+              >
+                {confirmDialog.action === 'approve' ? 'موافقة' : 'رفض'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Success Notification */}
+      {showSuccess.show && (
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-slide-up">
+          <Check className="w-5 h-5" />
+          <span className="font-semibold text-sm">{showSuccess.message}</span>
+        </div>
+      )}
     </div>
   );
 };

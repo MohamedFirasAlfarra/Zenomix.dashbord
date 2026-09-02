@@ -41,7 +41,10 @@ export const EmployeesView: React.FC = () => {
   const [departmentFilter, setDepartmentFilter] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null);
+  const [showSuccess, setShowSuccess] = useState<{ show: boolean; message: string }>({ show: false, message: '' });
 
   // Form states for new employee
   const [firstName, setFirstName] = useState('');
@@ -71,9 +74,34 @@ export const EmployeesView: React.FC = () => {
 
   const departments = Array.from(new Set(companyEmployees.map(e => e.department)));
 
+  // Function to translate department names
+  const translateDepartment = (dept: string) => {
+    const deptMap: Record<string, string> = {
+      'Recruiting & Personaldienst': t('deptRecruiting'),
+      'Schichtdienst & Disposition': t('deptShift'),
+      'Marketing & Employer Branding': t('deptMarketing'),
+      'Personalmanagement & Operations': t('deptHR'),
+      'Finanzen & Payroll': t('deptFinance'),
+      'Geschäftsführung': t('deptManagement'),
+      'IT & Entwicklung': t('deptIT'),
+      'Human Resources': t('deptHR'),
+      'Finanzen & Buchhaltung': t('deptFinance'),
+      'Marketing & Vertrieb': t('deptMarketing'),
+      'Operations & Logistik': t('deptOperations'),
+    };
+    return deptMap[dept] || dept;
+  };
+
   const handleAddEmployee = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!firstName.trim() || !lastName.trim() || !email.trim()) return;
+    if (!firstName.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !address.trim() || !department.trim() || !position.trim() || salary <= 0 || vacationDaysTotal <= 0) return;
+    
+    // Validate phone number (10 digits)
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length !== 10) {
+      alert(t('phoneValidation'));
+      return;
+    }
 
     addEmployee({
       companyId: activeCompany.id,
@@ -105,9 +133,78 @@ export const EmployeesView: React.FC = () => {
     });
 
     setIsAddModalOpen(false);
+    resetForm();
+  };
+
+  const handleUpdateEmployee = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingEmployee || !firstName.trim() || !lastName.trim() || !email.trim() || !phone.trim() || !address.trim() || !department.trim() || !position.trim() || salary <= 0 || vacationDaysTotal <= 0) return;
+    
+    // Validate phone number (10 digits)
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length !== 10) {
+      alert(t('phoneValidation'));
+      return;
+    }
+
+    updateEmployee(editingEmployee.id, {
+      firstName,
+      lastName,
+      email,
+      role,
+      department,
+      position,
+      salary: Number(salary),
+      employmentType,
+      phone,
+      address,
+      taxClass,
+      vacationDaysTotal: Number(vacationDaysTotal),
+      emergencyContact: {
+        name: 'Angehöriger',
+        relation: 'Notfallkontakt',
+        phone: '+49 170 9999999'
+      },
+    });
+
+    setIsEditModalOpen(false);
+    setEditingEmployee(null);
+    resetForm();
+    // Show success notification
+    setShowSuccess({ show: true, message: t('empEditSuccess') });
+    setTimeout(() => setShowSuccess({ show: false, message: '' }), 3000);
+  };
+
+  const resetForm = () => {
     setFirstName('');
     setLastName('');
     setEmail('');
+    setRole('Mitarbeiter');
+    setDepartment('Recruiting & Personaldienst');
+    setPosition('Personalberater');
+    setSalary(4200);
+    setEmploymentType('Vollzeit');
+    setPhone('+49 170 1234567');
+    setAddress('Musterstraße 12, 10115 Berlin');
+    setTaxClass('I');
+    setVacationDaysTotal(30);
+  };
+
+  const openEditModal = (employee: Employee) => {
+    setEditingEmployee(employee);
+    setFirstName(employee.firstName);
+    setLastName(employee.lastName);
+    setEmail(employee.email);
+    setRole(employee.role);
+    setDepartment(employee.department);
+    setPosition(employee.position);
+    setSalary(employee.salary);
+    setEmploymentType(employee.employmentType);
+    setPhone(employee.phone);
+    setAddress(employee.address);
+    setTaxClass(employee.taxClass);
+    setVacationDaysTotal(employee.vacationDaysTotal);
+    setIsEditModalOpen(true);
   };
 
   const getRoleBadge = (r: UserRole) => {
@@ -135,7 +232,7 @@ export const EmployeesView: React.FC = () => {
             <h1 className="text-xl font-bold text-slate-900">{t('employees')}</h1>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Mitarbeiterstammdaten, Rollenzuweisung (Admin, Manager, Mitarbeiter, Buchhalter), Gehälter und Verträge für {activeCompany.name}.
+            {t('empPageDesc', { company: activeCompany.name })}
           </p>
         </div>
 
@@ -172,11 +269,11 @@ export const EmployeesView: React.FC = () => {
             onChange={(e) => setRoleFilter(e.target.value)}
             className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-700 outline-none"
           >
-            <option value="all">Alle Rollen ({companyEmployees.length})</option>
-            <option value="Admin">Admin</option>
-            <option value="Manager">Manager</option>
-            <option value="Mitarbeiter">Mitarbeiter</option>
-            <option value="Buchhalter">Buchhalter</option>
+            <option value="all">{t('empAllRoles')} ({companyEmployees.length})</option>
+            <option value="Admin">{t('admin')}</option>
+            <option value="Manager">{t('manager')}</option>
+            <option value="Mitarbeiter">{t('mitarbeiter')}</option>
+            <option value="Buchhalter">{t('buchhalter')}</option>
           </select>
 
           {/* Department Filter */}
@@ -187,13 +284,13 @@ export const EmployeesView: React.FC = () => {
           >
             <option value="all">{t('empAllDepartments')}</option>
             {departments.map(d => (
-              <option key={d} value={d}>{d}</option>
+              <option key={d} value={d}>{translateDepartment(d)}</option>
             ))}
           </select>
         </div>
 
         <span className="text-xs font-medium text-slate-500">
-          {filteredEmployees.length} von {companyEmployees.length} Mitarbeitern
+          {filteredEmployees.length} {t('of')} {companyEmployees.length} {t('employees')}
         </span>
       </div>
 
@@ -333,18 +430,32 @@ export const EmployeesView: React.FC = () => {
 
             {/* Action Bar */}
             <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              {currentRole === 'Admin' && (
-                <button
-                  onClick={() => {
-                    deleteEmployee(selectedEmployee.id);
-                    setSelectedEmployee(null);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                  {t('empDelete')}
-                </button>
-              )}
+              <div className="flex items-center gap-2">
+                {currentRole === 'Admin' && (
+                  <>
+                    <button
+                      onClick={() => {
+                        setSelectedEmployee(null);
+                        openEditModal(selectedEmployee!);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" />
+                      {t('empEdit')}
+                    </button>
+                    <button
+                      onClick={() => {
+                        deleteEmployee(selectedEmployee.id);
+                        setSelectedEmployee(null);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      {t('empDelete')}
+                    </button>
+                  </>
+                )}
+              </div>
               <div className="flex items-center gap-2 ml-auto">
                 <button
                   onClick={() => setSelectedEmployee(null)}
@@ -405,7 +516,7 @@ export const EmployeesView: React.FC = () => {
 
               <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">E-Mail Adresse *</label>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('loginEmail')} *</label>
                   <input
                     type="email"
                     required
@@ -422,10 +533,10 @@ export const EmployeesView: React.FC = () => {
                     onChange={(e) => setRole(e.target.value as UserRole)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
                   >
-                    <option value="Admin">Admin</option>
-                    <option value="Manager">Manager</option>
-                    <option value="Mitarbeiter">Mitarbeiter</option>
-                    <option value="Buchhalter">Buchhalter</option>
+                    <option value="Admin">{t('admin')}</option>
+                    <option value="Manager">{t('manager')}</option>
+                    <option value="Mitarbeiter">{t('mitarbeiter')}</option>
+                    <option value="Buchhalter">{t('buchhalter')}</option>
                   </select>
                 </div>
               </div>
@@ -435,6 +546,7 @@ export const EmployeesView: React.FC = () => {
                   <label className="block font-semibold text-slate-700 mb-1">{t('empDepartment')}</label>
                   <input
                     type="text"
+                    required
                     value={department}
                     onChange={(e) => setDepartment(e.target.value)}
                     placeholder="Recruiting & Personaldienst"
@@ -445,6 +557,7 @@ export const EmployeesView: React.FC = () => {
                   <label className="block font-semibold text-slate-700 mb-1">{t('empPositionTitle')}</label>
                   <input
                     type="text"
+                    required
                     value={position}
                     onChange={(e) => setPosition(e.target.value)}
                     placeholder="Senior Personalberater"
@@ -458,6 +571,8 @@ export const EmployeesView: React.FC = () => {
                   <label className="block font-semibold text-slate-700 mb-1">{t('empGrossSalary')}</label>
                   <input
                     type="number"
+                    required
+                    min="1"
                     value={salary}
                     onChange={(e) => setSalary(Number(e.target.value))}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
@@ -466,6 +581,7 @@ export const EmployeesView: React.FC = () => {
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">{t('empContractType')}</label>
                   <select
+                    required
                     value={employmentType}
                     onChange={(e) => setEmploymentType(e.target.value as EmploymentType)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
@@ -481,8 +597,35 @@ export const EmployeesView: React.FC = () => {
                   <label className="block font-semibold text-slate-700 mb-1">{t('empVacationDays')}</label>
                   <input
                     type="number"
+                    required
+                    min="1"
                     value={vacationDaysTotal}
                     onChange={(e) => setVacationDaysTotal(Number(e.target.value))}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empPhoneLabel')}</label>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+49 170 1234567"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empAddressLabel')}</label>
+                  <input
+                    type="text"
+                    required
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Musterstraße 12, 10115 Berlin"
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
                   />
                 </div>
@@ -505,6 +648,204 @@ export const EmployeesView: React.FC = () => {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* Edit Employee Modal */}
+      {isEditModalOpen && (
+        <div className="modal-backdrop">
+          <div className="modal-panel modal-md space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <Edit2 className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900">{t('empEdit')}</h3>
+              </div>
+              <button 
+                onClick={() => {
+                  setIsEditModalOpen(false);
+                  setEditingEmployee(null);
+                  resetForm();
+                }}
+                className="text-slate-400 hover:text-slate-600 text-lg font-bold"
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleUpdateEmployee} className="space-y-4 text-xs">
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empFirstName')}</label>
+                  <input
+                    type="text"
+                    required
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Maximilian"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empLastName')}</label>
+                  <input
+                    type="text"
+                    required
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Mustermann"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('loginEmail')} *</label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="m.mustermann@zenomix.de"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empRoleRbac')}</label>
+                  <select
+                    value={role}
+                    onChange={(e) => setRole(e.target.value as UserRole)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  >
+                    <option value="Admin">{t('admin')}</option>
+                    <option value="Manager">{t('manager')}</option>
+                    <option value="Mitarbeiter">{t('mitarbeiter')}</option>
+                    <option value="Buchhalter">{t('buchhalter')}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empDepartment')}</label>
+                  <input
+                    type="text"
+                    required
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    placeholder="Recruiting & Personaldienst"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empPositionTitle')}</label>
+                  <input
+                    type="text"
+                    required
+                    value={position}
+                    onChange={(e) => setPosition(e.target.value)}
+                    placeholder="Senior Personalberater"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 xs:grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empGrossSalary')}</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={salary}
+                    onChange={(e) => setSalary(Number(e.target.value))}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empContractType')}</label>
+                  <select
+                    required
+                    value={employmentType}
+                    onChange={(e) => setEmploymentType(e.target.value as EmploymentType)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  >
+                    <option value="Vollzeit">{t('contractFulltime')}</option>
+                    <option value="Teilzeit">{t('contractParttime')}</option>
+                    <option value="Minijob">{t('contractMinijob')}</option>
+                    <option value="Werkstudent">{t('contractWerkstudent')}</option>
+                    <option value="Freelance">{t('contractFreelance')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empVacationDays')}</label>
+                  <input
+                    type="number"
+                    required
+                    min="1"
+                    value={vacationDaysTotal}
+                    onChange={(e) => setVacationDaysTotal(Number(e.target.value))}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empPhoneLabel')}</label>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+49 170 1234567"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">{t('empAddressLabel')}</label>
+                  <input
+                    type="text"
+                    required
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="Musterstraße 12, 10115 Berlin"
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl focus:border-blue-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsEditModalOpen(false);
+                    setEditingEmployee(null);
+                    resetForm();
+                  }}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
+                >
+                  {t('cancel')}
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold shadow-xs"
+                >
+                  {t('save')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Success Notification */}
+      {showSuccess.show && (
+        <div className="fixed bottom-6 right-6 z-50 bg-emerald-600 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3 animate-slide-up">
+          <Check className="w-5 h-5" />
+          <span className="font-semibold text-sm">{showSuccess.message}</span>
         </div>
       )}
     </div>
